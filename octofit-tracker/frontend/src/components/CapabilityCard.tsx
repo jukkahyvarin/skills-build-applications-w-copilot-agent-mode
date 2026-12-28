@@ -1,11 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type ApiRecord = Record<string, unknown>;
 type Props = {
   title: string;
   description: string;
-  endpoint: string;
+  loadData: () => Promise<unknown>;
   dataKey: string;
   emptyMessage: string;
   renderItem: (item: ApiRecord) => ReactNode;
@@ -15,7 +14,7 @@ function isRecord(value: unknown): value is ApiRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function CapabilityCard({ title, description, endpoint, dataKey, emptyMessage, renderItem }: Props) {
+export function CapabilityCard({ title, description, loadData, dataKey, emptyMessage, renderItem }: Props) {
   const [items, setItems] = useState<ApiRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +25,7 @@ export function CapabilityCard({ title, description, endpoint, dataKey, emptyMes
     setError(null);
     setItems([]);
 
-    void getJson<unknown>(endpoint)
+    void loadData()
       .then((payload) => {
         const rows = isRecord(payload) ? payload[dataKey] : null;
         if (!Array.isArray(rows)) throw new Error('Unexpected API response');
@@ -46,7 +45,7 @@ export function CapabilityCard({ title, description, endpoint, dataKey, emptyMes
     return () => {
       active = false;
     };
-  }, [endpoint, dataKey]);
+  }, [loadData, dataKey]);
 
   return (
     <section className="card h-100">
